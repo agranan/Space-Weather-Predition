@@ -1,0 +1,28 @@
+{
+  "tdam_test": {
+    "rmse_kms": 77.51191711425781,
+    "mae_kms": 60.17588806152344,
+    "bias_kms": 23.59307289123535,
+    "pearson_r": 0.5697500109672546,
+    "pearson_p_value": 0.0,
+    "n_samples": 1464,
+    "best_epoch": 10
+  },
+  "persistence_24h_baseline": {
+    "rmse_kms": 87.50789818751069,
+    "mae_kms": 65.1912570197899,
+    "bias_kms": -1.273217901397799,
+    "pearson_r": 0.45811229998612896,
+    "pearson_p_value": 7.519785029146935e-77,
+    "n_samples": 1464
+  },
+  "mean_feature_attention": {
+    "speed": 0.12180236726999283,
+    "coronal_hole": 0.07062797993421555,
+    "density": 0.23297537863254547,
+    "temperature": 0.1190478652715683,
+    "sigma_B": 0.15835942327976227,
+    "pressure": 0.16436737775802612,
+    "icme": 0.13285592198371887
+  }
+}

@@ -1,0 +1,49 @@
+paths:
+  raw_sdo_dir: "data/raw/sdo_fits"
+  raw_omni_dir: "data/raw/omni"
+  raw_icme_dir: "data/raw/icme"
+  interim_dir: "data/interim"
+  processed_dir: "data/processed"
+  artifacts_dir: "artifacts"
+
+data:
+  # Start 5 days before Jan 1, 2017 (2016-12-26) to cover the -106h SDO lag
+  fetch_start: "2016-12-26"
+  fetch_end: "2017-12-31"
+  target_year: 2017
+
+sdo:
+  series: "aia.lev1_euv_12s"
+  wavelength: 131
+  segment: "image"
+  max_time_offset_minutes: 30
+  expected_shape: [4096, 4096]
+  min_finite_fraction: 0.999
+  keep_raw_fits: true               # Keep all downloaded FITS files on disk
+  coronal_hole_threshold: 15        # Pixel threshold from Table 5 of the paper
+
+preprocessing:
+  max_interp_gap_hours: 12          # Cubic B-spline limit from Section 2.2.2
+  sequence_length: 96               # L = 96 hours lookback window
+  predict_horizon: 24               # Forecast target at t + 24h
+  ch_lag_center: 96                 # Average Sun-to-L1 travel time (hours)
+  ch_lag_half_width: 10             # [t - 106h, t - 86h] -> 20 steps, zero-padded to 96
+
+splits:
+  # Chronological split of 2017 targets (~67% train, ~17% val, ~16% test)
+  train_end: "2017-08-31T23:00:00Z"
+  val_end: "2017-10-31T23:00:00Z"
+
+model:
+  input_features: 7
+  latent_channels: 3                # Dense(3, activation='tanh')
+  gru_hidden_size: 32               # GRU(32)
+
+training:
+  seed: 2017
+  batch_size: 128
+  epochs: 50
+  learning_rate: 0.001              # Safer default for PyTorch Adam
+  grad_clip_norm: 5.0
+  lr_scheduler_patience: 5
+  lr_scheduler_factor: 0.1
