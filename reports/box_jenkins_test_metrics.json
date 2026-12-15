@@ -1,0 +1,33 @@
+{
+  "selected_order": [
+    3,
+    0,
+    1
+  ],
+  "aic": 45559.013368421125,
+  "bic": 45599.04006006326,
+  "box_jenkins_test": {
+    "RMSE (km/s)": 73.9,
+    "MAE (km/s)": 57.1,
+    "Bias (km/s)": 11.32,
+    "Pearson r": 0.5516
+  },
+  "persistence_24h_baseline": {
+    "RMSE (km/s)": 87.51,
+    "MAE (km/s)": 65.19,
+    "Bias (km/s)": -1.27,
+    "Pearson r": 0.4581
+  },
+  "box_jenkins_train": {
+    "RMSE (km/s)": 74.86,
+    "MAE (km/s)": 56.38,
+    "Bias (km/s)": -0.02,
+    "Pearson r": 0.7505
+  },
+  "persistence_24h_train_baseline": {
+    "RMSE (km/s)": 85.81,
+    "MAE (km/s)": 63.28,
+    "Bias (km/s)": -0.5,
+    "Pearson r": 0.712
+  }
+}

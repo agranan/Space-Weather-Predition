@@ -1,4 +1,12 @@
 {
+  "tdam_train": {
+    "rmse_kms": 64.85497283935547,
+    "mae_kms": 48.50295639038086,
+    "bias_kms": 1.9989689588546753,
+    "pearson_r": 0.820853590965271,
+    "pearson_p_value": 0.0,
+    "n_samples": 5832
+  },
   "tdam_test": {
     "rmse_kms": 77.51191711425781,
     "mae_kms": 60.17588806152344,
@@ -7,6 +15,20 @@
     "pearson_p_value": 0.0,
     "n_samples": 1464,
     "best_epoch": 10
+  },
+  "generalization_gap": {
+    "delta_rmse_kms": 12.656944274902344,
+    "delta_mae_kms": 11.672931671142578,
+    "delta_bias_kms": 21.594103932380676,
+    "delta_pearson_r": -0.25110357999801636
+  },
+  "persistence_24h_train_baseline": {
+    "rmse_kms": 85.81469749826935,
+    "mae_kms": 63.27743483994239,
+    "bias_kms": -0.5037672734195517,
+    "pearson_r": 0.711995803786592,
+    "pearson_p_value": 0.0,
+    "n_samples": 5832
   },
   "persistence_24h_baseline": {
     "rmse_kms": 87.50789818751069,

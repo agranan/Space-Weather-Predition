@@ -1,0 +1,21 @@
+{
+  "model": "Minnesota-BVAR(3)",
+  "hyperparameters": {
+    "p": 3,
+    "lambda1": 0.05,
+    "lambda2": 0.25,
+    "decay": 2.0
+  },
+  "bvar_train": {
+    "rmse_kms": 72.84,
+    "mae_kms": 54.26,
+    "bias_kms": -0.32,
+    "pearson_r": 0.7652
+  },
+  "bvar_test": {
+    "rmse_kms": 71.2,
+    "mae_kms": 55.39,
+    "bias_kms": 11.92,
+    "pearson_r": 0.5892
+  }
+}

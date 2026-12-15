@@ -13,6 +13,7 @@ import yaml
 from torch.utils.data import DataLoader, TensorDataset
 
 from src.models.tdam import TDAM
+from src.models.tdam_tcn import TDAM_TCN
 
 
 def load_config(config_path: str | Path = "configs/config.yaml") -> dict:
@@ -28,7 +29,33 @@ def set_seed(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
-def train_model(cfg: dict) -> None:
+def build_model(model_name: str, model_cfg: dict, seq_len: int) -> nn.Module:
+    input_features = int(model_cfg.get("input_features", 7))
+    latent_channels = int(model_cfg.get("latent_channels", 3))
+    hidden_size = int(model_cfg.get("gru_hidden_size", 32))
+    dropout = float(model_cfg.get("dropout", 0.0))
+
+    if model_name == "tdam":
+        return TDAM(
+            input_features=input_features,
+            latent_channels=latent_channels,
+            gru_hidden_size=hidden_size,
+            seq_len=seq_len,
+            dropout=dropout,
+        )
+    if model_name == "tdam_tcn":
+        return TDAM_TCN(
+            input_features=input_features,
+            latent_channels=latent_channels,
+            tcn_channels=hidden_size,
+            seq_len=seq_len,
+            ar_window=int(model_cfg.get("ar_window", seq_len)),
+            dropout=dropout,
+        )
+    raise ValueError(f"Unknown model_name: {model_name}")
+
+
+def train_model(cfg: dict, model_name: str = "tdam") -> None:
     paths = cfg["paths"]
     prep_cfg = cfg["preprocessing"]
     model_cfg = cfg["model"]
@@ -38,7 +65,7 @@ def train_model(cfg: dict) -> None:
     set_seed(seed)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"Training TDAM on device: {device}")
+    print(f"Training {model_name.upper()} on device: {device}")
 
     processed_dir = Path(paths["processed_dir"])
     ckpt_dir = Path(paths.get("checkpoints_dir", "checkpoints"))
@@ -46,7 +73,7 @@ def train_model(cfg: dict) -> None:
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     reports_dir.mkdir(parents=True, exist_ok=True)
 
-    data = np.load(processed_dir / "tdam_2017_splits.npz")
+    data = np.load(processed_dir / "tdam_2017_splits.npz", allow_pickle=True)
     scalers = joblib.load(processed_dir / "scalers.joblib")
     scaler_y = scalers["scaler_y"]
 
@@ -63,18 +90,13 @@ def train_model(cfg: dict) -> None:
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True)
     val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False)
 
-    model = TDAM(
-        input_features=int(model_cfg.get("input_features", 7)),
-        latent_channels=int(model_cfg.get("latent_channels", 3)),
-        gru_hidden_size=int(model_cfg.get("gru_hidden_size", 32)),
-        seq_len=int(prep_cfg.get("sequence_length", 96)),
-        dropout=float(model_cfg.get("dropout", 0.1)),
-    ).to(device)
+    seq_len = int(prep_cfg.get("sequence_length", 96))
+    model = build_model(model_name, model_cfg, seq_len).to(device)
 
     optimizer = torch.optim.Adam(
         model.parameters(),
         lr=float(train_cfg.get("learning_rate", 1e-3)),
-        weight_decay=float(train_cfg.get("weight_decay", 1e-5)),
+        weight_decay=float(train_cfg.get("weight_decay", 0.0)),
     )
     criterion = nn.MSELoss()
 
@@ -85,6 +107,12 @@ def train_model(cfg: dict) -> None:
     history = []
 
     y_val_raw = data["y_val_raw"]
+    ckpt_path = ckpt_dir / f"{model_name}_best.pt"
+    history_path = (
+        reports_dir / "train_history.json"
+        if model_name == "tdam"
+        else reports_dir / f"{model_name}_train_history.json"
+    )
 
     for epoch in range(1, epochs + 1):
         model.train()
@@ -132,13 +160,14 @@ def train_model(cfg: dict) -> None:
             torch.save(
                 {
                     "epoch": epoch,
+                    "model_name": model_name,
                     "model_state_dict": model.state_dict(),
                     "optimizer_state_dict": optimizer.state_dict(),
                     "val_mse": val_mse,
                     "val_rmse_kms": val_rmse_kms,
                     "model_config": model_cfg,
                 },
-                ckpt_dir / "tdam_best.pt",
+                ckpt_path,
             )
             marker = " *"
         else:
@@ -157,16 +186,21 @@ def train_model(cfg: dict) -> None:
             print(f"Early stopping triggered at epoch {epoch}.")
             break
 
-    (reports_dir / "train_history.json").write_text(
-        json.dumps(history, indent=2), encoding="utf-8"
-    )
-    print(f"Best checkpoint saved to: {ckpt_dir / 'tdam_best.pt'}")
+    history_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
+    print(f"Best checkpoint saved to: {ckpt_path}")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Train TDAM model on 2017 dataset.")
+    parser = argparse.ArgumentParser(description="Train solar wind forecasting model.")
     parser.add_argument("--config", type=str, default="configs/config.yaml")
+    parser.add_argument(
+        "--model",
+        type=str,
+        default="tdam",
+        choices=["tdam", "tdam_tcn"],
+        help="Backbone architecture to train.",
+    )
     args = parser.parse_args()
 
     cfg = load_config(args.config)
-    train_model(cfg)
+    train_model(cfg, model_name=args.model)

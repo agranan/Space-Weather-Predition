@@ -1,0 +1,23 @@
+{
+  "model": "VAR(3)",
+  "endogenous_variables": [
+    "speed",
+    "coronal_hole",
+    "density",
+    "temperature",
+    "sigma_B",
+    "pressure"
+  ],
+  "var_train": {
+    "rmse_kms": 71.86,
+    "mae_kms": 53.62,
+    "bias_kms": -0.34,
+    "pearson_r": 0.7724
+  },
+  "var_test": {
+    "rmse_kms": 71.47,
+    "mae_kms": 56.44,
+    "bias_kms": 16.77,
+    "pearson_r": 0.6077
+  }
+}
